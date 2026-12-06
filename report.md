@@ -107,4 +107,4 @@ For the original question, targets had the stronger relationship with next-week 
 
 ## Sources and project materials
 
-The [executed notebook](analysis.ipynb) contains the calculations and figures. The [data dictionary](data/README.md) documents the transformations and credits nflverse contributors. The [README](README.md) includes reproduction instructions and the AI use disclosure.
+The [executed notebook](analysis.ipynb) contains the calculations and figures. The [data dictionary](data/README.md) documents the transformations and credits nflverse contributors. The [README](README.md) includes reproduction instructions.

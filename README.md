@@ -62,7 +62,3 @@ Select the Python kernel from this environment and choose **Run → Run All Cell
 The collector caches a dated CSV in `data/raw/` and verifies its checksum on later runs. A fresh download updates the collection log. If the source changes, compare its checksum with the committed log before interpreting different results. If a robots policy appears or access is limited, the collector stops for review.
 
 Cleaning writes `data/processed/wr_weekly_2024.csv` and `data/processed/wr_consecutive_weeks_2024.csv` and refreshes the samples and cleaning summary. Git ignores both full-data folders. The recorded run produced 2,132 weekly rows and 1,560 pairs. The analysis uses the full paired table.
-
-## AI use
-
-I used OpenAI ChatGPT and Codex to help develop the question and proposal, write and run Python code, build figures, prepare the presentation, draft the report and update repository documentation. The notebook shows the calculations behind the reported results. The statistics come from nflverse.
