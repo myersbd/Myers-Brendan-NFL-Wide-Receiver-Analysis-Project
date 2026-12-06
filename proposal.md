@@ -2,6 +2,8 @@
 
 # Predicting Weekly Fantasy Football Performance
 
+> **December 6 update.** This proposal records the original design. A later review identified a possible wildcard restriction on the direct download path. The final collection used the GitHub releases API and reproduced the same file. See the [access notes](data/README.md) and [final analysis](report.md).
+
 ## 1. Research question
 
 How strongly are a wide receiver’s targets and PPR fantasy points each associated with his next-week PPR points during the 2024 NFL regular season, and how much do those associations differ? A target is a pass directed toward a receiver, and PPR scoring awards one point per reception. I will compare both measures using the same set of players and consecutive weeks.

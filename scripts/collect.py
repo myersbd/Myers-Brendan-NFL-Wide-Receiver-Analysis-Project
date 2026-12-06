@@ -6,12 +6,13 @@ import hashlib
 import io
 import json
 import time
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'https://github.com/nflverse/nflverse-data/releases/download/player_stats/player_stats_2024.csv'
-ROBOTS = 'https://github.com/robots.txt'
+RELEASE = 'https://api.github.com/repos/nflverse/nflverse-data/releases/tags/player_stats'
+ASSET = 'player_stats_2024.csv'
 USER_AGENT = 'BrendanMyers-ClassResearch/1.0 (+https://github.com/brmy2261/nfl-wide-receiver-targets-and-ppr)'
 METADATA = ROOT / 'data/collection_metadata.json'
 
@@ -30,26 +31,48 @@ def collect():
     session.headers.update({'User-Agent': USER_AGENT})
     last_request = None
 
-    def get(url):
+    def request(url, accept):
         nonlocal last_request
-        # Apply the pause to redirects too. No automatic retries on rate limits.
+        if last_request is not None:
+            time.sleep(max(0, 2.0 - (time.monotonic() - last_request)))
+        response = session.get(url, headers={'Accept': accept}, timeout=(15, 120), allow_redirects=False)
+        last_request = time.monotonic()
+        if response.status_code in (403, 429):
+            raise RuntimeError(f'Access limited ({response.status_code}). Stop. Retry-After: '
+                               f'{response.headers.get("Retry-After", "not supplied")}')
+        return response
+
+    robots_status = {}
+
+    def get(url, accept):
         for _ in range(6):
-            if last_request is not None:
-                time.sleep(max(0, 2.0 - (time.monotonic() - last_request)))
-            response = session.get(url, timeout=(15, 120), allow_redirects=False)
-            last_request = time.monotonic()
+            parts = urlsplit(url)
+            if parts.scheme != 'https' or parts.netloc not in {
+                'api.github.com', 'release-assets.githubusercontent.com'
+            }:
+                raise RuntimeError('Unexpected download host. Review the release manually.')
+            robots_url = urljoin(url, '/robots.txt')
+            if robots_url not in robots_status:
+                rules = request(robots_url, 'text/plain')
+                robots_status[robots_url] = rules.status_code
+                # Neither host published a robots file on the verification date.
+                # Stop for human review if a policy appears or the check fails.
+                if rules.status_code != 404:
+                    raise RuntimeError(f'Review {robots_url} (HTTP {rules.status_code}) before collecting.')
+            response = request(url, accept)
             if response.status_code in (301, 302, 303, 307, 308):
                 url = urljoin(url, response.headers['Location'])
                 continue
-            if response.status_code in (403, 429):
-                raise RuntimeError(f'Access limited ({response.status_code}). Stop; Retry-After: '
-                                   f'{response.headers.get("Retry-After", "not supplied")}. Do not retry early.')
-            response.raise_for_status()
+            if response.status_code != 200:
+                raise RuntimeError(f'Unexpected HTTP {response.status_code} from {parts.netloc}')
             return response
         raise RuntimeError('Too many redirects')
 
-    robots = get(ROBOTS)
-    response = get(SOURCE)
+    release = get(RELEASE, 'application/vnd.github+json').json()
+    assets = [a for a in release['assets'] if a['name'] == ASSET]
+    if len(assets) != 1:
+        raise ValueError('Expected one 2024 CSV in the player_stats release')
+    response = get(assets[0]['url'], 'application/octet-stream')
     payload = response.content
     reader = csv.DictReader(io.StringIO(payload.decode('utf-8-sig')))
     required = {'player_id', 'season', 'season_type', 'week', 'position', 'targets', 'fantasy_points_ppr'}
@@ -63,14 +86,14 @@ def collect():
     raw_path = ROOT / relative
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     raw_path.write_bytes(payload)
-    (raw_path.parent / 'github_robots.txt').write_text(robots.text)
     metadata = {
         'source_url': SOURCE, 'collected_at_utc': collected.isoformat(),
         'http_status': response.status_code, 'user_agent': USER_AGENT,
         'pause_seconds': 2, 'raw_path': relative, 'raw_records': raw_records,
         'raw_bytes': len(payload), 'raw_columns': len(reader.fieldnames),
         'sha256': hashlib.sha256(payload).hexdigest(),
-        'robots_url': ROBOTS, 'robots_http_status': robots.status_code,
+        'release_api': RELEASE, 'asset_api': assets[0]['url'],
+        'robots_checks': robots_status,
         'license_url': 'https://github.com/nflverse/nflverse-data/blob/main/LICENSE.md'
     }
     METADATA.write_text(json.dumps(metadata, indent=2) + '\n')

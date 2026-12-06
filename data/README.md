@@ -6,11 +6,11 @@ Source: [nflverse 2024 weekly player statistics](https://github.com/nflverse/nfl
 
 Data attribution: nflverse contributors, licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) ([source license](https://github.com/nflverse/nflverse-data/blob/main/LICENSE.md)). The shared samples are modified extracts: filtered to 2024 regular-season wide receivers, reduced to relevant fields, sorted, and sampled. The paired sample also joins consecutive weeks and adds a target group. The data are provided without warranties; see the source license.
 
-Collection ran on **November 8, 2026 at 23:01:52 UTC (4:01:52 p.m. MST)**. The download returned HTTP 200, with **5,597 rows, 53 columns, and 1,674,023 bytes**. [collection_metadata.json](collection_metadata.json) records the exact source, timestamp, identifying User-Agent, status, byte count, and SHA-256 checksum.
+The original [November 8 collection log](https://github.com/brmy2261/nfl-wide-receiver-targets-and-ppr/blob/732e909f5cac196f06df3e0b1081e9fd0dfe0e11/data/collection_metadata.json) and the **December 6, 2026 at 21:49:42 UTC** API download have identical SHA-256 checksums. The download returned HTTP 200, with **5,597 rows, 53 columns, and 1,674,023 bytes**. [collection_metadata.json](collection_metadata.json) records the exact source, timestamp, identifying User-Agent, status, byte count, and SHA-256 checksum.
 
-The collector downloads GitHub's [robots.txt](https://github.com/robots.txt) and saves it locally for review. The rules reviewed on the collection date did not prohibit this specific release-asset path. GitHub's [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and [Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies) govern access. This project downloads a published data asset rather than crawling pages or collecting GitHub users' information. It relies on the source's reuse license, not a blanket educational fair-use claim.
+The November collector retrieved [GitHub’s robots.txt](https://github.com/robots.txt) and used the direct release link. The wildcard `/*/*/download/*` can match that path. The final collector uses the [release API](https://api.github.com/repos/nflverse/nflverse-data/releases/tags/player_stats) to locate `player_stats_2024.csv` by name and requests the asset as `application/octet-stream`. The original URL identifies the source. The API and file hosts each returned 404 for /robots.txt on December 6. The collector checks both hosts before access and stops for review if either publishes rules or the check otherwise changes. See GitHub’s [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service) and [Acceptable Use Policies](https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies).
 
-Requests identify `BrendanMyers-ClassResearch/1.0` and link this project. The code waits at least two seconds between requests, including redirects, uses timeouts, caches the raw file, and stops on HTTP 403/429 with any Retry-After instruction displayed. It does not repeatedly retry denied requests. Review current access rules before a fresh collection; the saved robots file is a record, not an automated permission check.
+Requests identify `BrendanMyers-ClassResearch/1.0` and link this project. The code waits at least two seconds between requests, including redirects, uses timeouts, caches the raw file, and stops on HTTP 403/429 with any Retry-After instruction displayed. It does not repeatedly retry denied requests. Review current access rules before a fresh collection.
 
 ## Cleaning and record counts
 
@@ -26,7 +26,7 @@ Requests identify `BrendanMyers-ClassResearch/1.0` and link this project. The co
 | Clean player-weeks, covering 227 receivers | 2,132 |
 | Eligible predictor rows, weeks 1–17 | 2,012 |
 | Eligible rows without a next-calendar-week record | 452 |
-| Matched consecutive-week pairs | 1,560 |
+| Matched consecutive-week pairs covering 183 receivers | 1,560 |
 
 The pair table joins on player ID, season, season type, and the next NFL week number. A week 3 record is never paired with week 5 merely because week 4 is absent. Week 18 cannot be a predictor because the study stops at week 18. Missing next-week records may reflect byes, injuries, or other absence; these data alone do not establish the cause. See [cleaning_summary.json](cleaning_summary.json) and the executed [notebook](../analysis.ipynb) for actual output.
 
@@ -34,7 +34,7 @@ The pair table joins on player ID, season, season type, and the next NFL week nu
 
 - [wr_weekly_sample.csv](wr_weekly_sample.csv): 50 rows randomly selected with seed 42 from the full clean player-week table, then sorted by player/week.
 - [wr_pairs_sample.csv](wr_pairs_sample.csv): 50 rows selected independently with the same seed from the full matched table, then sorted. These are examples for inspection, not the data to use for final correlations.
-- `raw/`: local-only unmodified CSV and robots snapshot, excluded through `.gitignore`.
+- `raw/`: local-only unmodified CSV, excluded through `.gitignore`.
 - `processed/`: local-only full weekly and paired CSVs, regenerated by the cleaning script.
 
 The raw file contains athlete names and headshot URLs as well as many fields unrelated to this question. I keep it out of Git to avoid redistributing unnecessary identifying fields and duplicating a downloadable source. At about 1.7 MB, its size is not a GitHub limit, and the CC BY license permits attributed reuse; this is a data-minimization choice. Full processed files are also omitted to keep the public portfolio focused on a small reproducible sample. Player IDs are retained for matching and can be linked to public professional-athlete identities, so the samples are **not anonymous**. Names, photos, photo URLs, fantasy-manager accounts, and private league information are not included in the cleaned tables.
