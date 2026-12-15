@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" width="1000" height="460" role="img" aria-labelledby="title desc">
+<title id="title">How strongly did each measure track next week's points?</title>
+<desc id="desc">Across all player-weeks, targets correlated at 0.4095 and points at 0.3570. Within receivers, these correlations were 0.0204 and negative 0.0301.</desc>
+<rect width="1000" height="460" fill="#f6f9fb" rx="18"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#112c42">
+<text x="42" y="43" font-size="16" font-weight="700" letter-spacing="2" fill="#026e66">NFL  /  2024 REGULAR SEASON</text>
+<text x="42" y="88" font-size="32" font-weight="700">Correlation with next week’s fantasy points</text>
+<text x="42" y="126" font-size="20" fill="#475c70">1,560 consecutive-week pairs from 183 wide receivers</text>
+<path d="M42 152H958 M42 281H958" stroke="#cbd7e0"/>
+<text x="42" y="223" font-size="23" font-weight="700">All pairs</text>
+<text x="42" y="346" font-size="23" font-weight="700">Within receiver</text>
+<path d="M370 164V401" stroke="#dce4ea" stroke-width="1.5"/><text x="370" y="430" text-anchor="middle" font-size="18" fill="#42576b">−0.1</text>
+<path d="M466 164V401" stroke="#718196" stroke-width="1.5"/><text x="466" y="430" text-anchor="middle" font-size="18" fill="#42576b">0</text>
+<path d="M562 164V401" stroke="#dce4ea" stroke-width="1.5"/><text x="562" y="430" text-anchor="middle" font-size="18" fill="#42576b">0.1</text>
+<path d="M658 164V401" stroke="#dce4ea" stroke-width="1.5"/><text x="658" y="430" text-anchor="middle" font-size="18" fill="#42576b">0.2</text>
+<path d="M754 164V401" stroke="#dce4ea" stroke-width="1.5"/><text x="754" y="430" text-anchor="middle" font-size="18" fill="#42576b">0.3</text>
+<path d="M850 164V401" stroke="#dce4ea" stroke-width="1.5"/><text x="850" y="430" text-anchor="middle" font-size="18" fill="#42576b">0.4</text>
+<path d="M946 164V401" stroke="#dce4ea" stroke-width="1.5"/><text x="946" y="430" text-anchor="middle" font-size="18" fill="#42576b">0.5</text>
+<text x="339" y="201" text-anchor="end" font-size="20" fill="#00766c" font-weight="700">Targets</text>
+<path d="M466 194H859.12" stroke="#00766c" stroke-width="12"/><circle cx="859.12" cy="194" r="8" fill="#00766c"/>
+<text x="875.12" y="201" font-size="21" font-weight="700" stroke="#f6f9fb" stroke-width="5" paint-order="stroke" fill="#00766c">0.4095</text>
+<text x="339" y="324" text-anchor="end" font-size="20" fill="#00766c" font-weight="700">Targets</text>
+<path d="M466 317H485.584" stroke="#00766c" stroke-width="12"/><circle cx="485.584" cy="317" r="8" fill="#00766c"/>
+<text x="501.584" y="324" font-size="21" font-weight="700" stroke="#f6f9fb" stroke-width="5" paint-order="stroke" fill="#00766c">0.0204</text>
+<text x="339" y="244" text-anchor="end" font-size="20" fill="#395b99" font-weight="700">PPR points</text>
+<path d="M466 237H808.72" stroke="#395b99" stroke-width="12"/><circle cx="808.72" cy="237" r="8" fill="#395b99"/>
+<text x="824.72" y="244" font-size="21" font-weight="700" stroke="#f6f9fb" stroke-width="5" paint-order="stroke" fill="#395b99">0.3570</text>
+<text x="339" y="367" text-anchor="end" font-size="20" fill="#395b99" font-weight="700">PPR points</text>
+<path d="M466 360H437.104" stroke="#395b99" stroke-width="12"/><circle cx="437.104" cy="360" r="8" fill="#395b99"/>
+<text x="484" y="367" font-size="21" font-weight="700" stroke="#f6f9fb" stroke-width="5" paint-order="stroke" fill="#395b99">−0.0301</text>
+</g></svg>

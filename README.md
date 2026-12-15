@@ -1,64 +1,71 @@
-# Targets or fantasy points? Predicting next-week scoring for NFL wide receivers
+# NFL wide receivers: targets or fantasy points?
 
-**Brendan Myers**
+**Brendan Myers** · Python, pandas, NumPy, Matplotlib, Jupyter · INFO 4617, Web Data Science
 
-[Read the final report](report.md) · [View the executed notebook](analysis.ipynb) · [Original proposal](proposal.md) · [Data dictionary](data/README.md)
+[Read the report](report.md) · [Explore the notebook](analysis.ipynb) · [View sample data](data/wr_pairs_sample.csv) · [Reproduce the analysis](#reproduce-the-analysis)
 
-When setting a fantasy lineup, how much can a manager learn from last week’s targets compared with last week’s points? For NFL wide receivers in 2024, targets had a slightly stronger relationship with the next week’s full PPR score. A target is a pass directed to a receiver. Full PPR awards one point per catch in addition to other scoring plays.
+Three NFL receivers each drew four targets and scored five fantasy points in Week 3 of 2024. The next week, they scored **0, 5.4, and 16.3**. If you were setting a lineup, how much could you learn from last week’s box score?
 
-## Data
+**Targets had a small edge overall.** Across 1,560 consecutive-week pairs, the number of passes thrown to a receiver correlated more strongly with next week’s score than his current score did (0.410 vs. 0.357). I used full point-per-reception (PPR) scoring, which awards one point per catch in addition to yardage and touchdowns.
 
-Source: [nflverse's 2024 weekly player statistics CSV](https://github.com/nflverse/nflverse-data/releases/download/player_stats/player_stats_2024.csv), first collected November 8, 2026. The **December 6, 2026** verification download through the [GitHub release API](https://api.github.com/repos/nflverse/nflverse-data/releases/tags/player_stats) returned HTTP 200 and matched the original SHA-256 checksum. The raw file contains **5,597 records and 53 fields**. Filtering and validation produced **2,132 regular-season wide-receiver player-weeks (227 receivers)** and **1,560 consecutive-week pairs (183 receivers)**. No selected rows were missing required values or duplicated.
+![Pearson correlations with next-week PPR for targets and current points. Across all pairs they were 0.4095 and 0.3570. Within receivers they fell to 0.0204 and −0.0301.](figures/receiver-comparison.svg)
 
-The repository includes a [50-row cleaned weekly sample](data/wr_weekly_sample.csv), a [50-row matched-pair sample](data/wr_pairs_sample.csv), a [data dictionary and cleaning notes](data/README.md), [collection metadata](data/collection_metadata.json), and [cleaning output](data/cleaning_summary.json). The [executed notebook](analysis.ipynb) shows the code calls and output.
+**The result changed when I compared each receiver with himself.** I subtracted each player’s averages from his weekly numbers and repeated the analysis. Both correlations fell close to zero. A high target count helped distinguish receivers with different workloads, but one unusually busy game gave little indication that a player would beat his own average the next week.
 
-Full raw data are saved locally but excluded from Git because they include unnecessary athlete names, photo URLs, and unrelated fields. Full cleaned tables are also excluded to keep the repository focused on small examples; the scripts regenerate them. Public athlete IDs remain in the sample for matching and are linkable, not anonymous. These omissions are a data-minimization and repository-size choice, not a claim that the license forbids redistribution. Data credit: nflverse contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the samples have been filtered and transformed as documented in the dictionary.
+## What happened after a quiet game?
 
-## Methods
+Among the 962 pairs that started with fewer than 10 PPR points, receivers with eight or more targets averaged 11.55 points the following week. Those with three or fewer targets averaged 5.84.
 
-I paired each receiver’s 2024 regular-season record with his record exactly one NFL week later using his player ID. Of 2,012 eligible records in weeks 1–17, 452 had no next-week observation. I left those outcomes missing. For the remaining 1,560 pairs, I calculated Pearson correlations between next-week PPR points and each of two current-week measures, targets and PPR points. Each pair counts once in both comparisons. I also grouped the same pairs by current targets and calculated their mean next-week score.
+| Targets this week | All pairs | Average next-week PPR | Pairs starting below 10 PPR | Average next-week PPR for those pairs |
+|:---|---:|---:|---:|---:|
+| 0–3 | 587 | 5.91 | 545 | 5.84 |
+| 4–7 | 600 | 10.13 | 361 | 9.11 |
+| 8+ | 373 | 13.94 | 56 | 11.55 |
 
-## Findings
+Only 56 low-scoring games fell in the highest target group, and the groups differed in starting scores. This comparison describes one season. I did not test a lineup strategy on future games.
 
-Targets had the stronger association with next-week PPR scoring in the 2024 regular season. Across **1,560 consecutive-week pairs (183 receivers)**, the Pearson correlation was **0.410** for current targets and **0.357** for current PPR points, a difference of **+0.053** using unrounded values. Receivers who drew eight or more targets averaged **13.94 PPR points** the following week, compared with **5.91** after three or fewer targets.
+<details>
+<summary>See the individual scores and how much the groups overlap</summary>
 
-| Current-week targets | Consecutive-week pairs | Mean next-week PPR points |
-| --- | ---: | ---: |
-| 0–3 | 587 | 5.91 |
-| 4–7 | 600 | 10.13 |
-| 8 or more | 373 | 13.94 |
+![Scatterplots comparing next-week PPR with current targets and current points](figures/next-week-ppr.png)
 
-![Two scatterplots of next-week PPR against current targets and PPR points, with fitted lines](figures/next-week-ppr.png)
+Each dot represents one receiver in two consecutive weeks. The spread around each line shows how much individual outcomes varied.
 
-*Figure 1. Across 1,560 consecutive-week pairs, targets had a stronger correlation with next-week PPR points than current PPR points did, although scores varied widely around both fitted lines.*
+![Median next-week scores and the middle 50 percent of scores by target group](figures/score-ranges.png)
 
-![Median scores and middle 50 percent of scores in the three groups](figures/score-ranges.png)
+The median rose from 3.7 to 13.2 points across groups, but the middle halves of the distributions overlapped.
 
-*Figure 2. The median next-week score rose from 3.7 to 13.2 points across groups, but the middle halves of their distributions overlapped.*
+</details>
 
-Two exploratory checks put the result in context. Among 962 pairs starting below ten PPR points, the highest target group averaged 11.55 points next week and the lowest averaged 5.84. The groups also differed in starting scores. After subtracting each receiver’s own averages across all matched weeks, the correlations were close to zero (0.0204 for targets and −0.0301 for points).
+## How I built the analysis
 
-A receiver can appear several times. The correlations combine differences between receivers with week-to-week changes in workload. They describe receivers observed in consecutive weeks during one season. Individual outcomes varied substantially even at the same target count.
+1. **Collect and verify.** I used [Python requests](scripts/collect.py) to retrieve 5,597 weekly player records from the [nflverse 2024 release](https://github.com/nflverse/nflverse-data/releases/download/player_stats/player_stats_2024.csv). The script caches the CSV and checks its SHA-256 hash before reuse.
+2. **Clean and match.** I [filtered and validated the data](scripts/clean.py) in pandas, retaining 2,132 regular-season observations for 227 wide receivers. A one-to-one join on player ID, season, season type, and week paired each record with exactly the next NFL week. Of 2,012 eligible starts, 452 lacked a next-week record. I excluded those pairs without assigning zero points or skipping ahead to the next appearance.
+3. **Compare on the same sample.** I calculated both Pearson correlations on the same 1,560 pairs from 183 receivers, giving each pair equal weight. I then examined low-scoring games and repeated the comparison after subtracting each receiver’s averages.
 
-## How to reproduce
+[Data dictionary and access notes](data/README.md) · [Weekly sample](data/wr_weekly_sample.csv) · [Collection log](data/collection_metadata.json) · [Cleaning summary](data/cleaning_summary.json) · [Project proposal](proposal.md)
 
-Use Python 3.12 and Git. The first run requires internet access. No API key is needed.
+## Reproduce the analysis
 
-```bash
+The [executed notebook](analysis.ipynb) includes the results and plots. To rerun it, use Python 3.12, Git, and an internet connection for the first download. No API key is required.
+
+```sh
 git clone https://github.com/brmy2261/nfl-wide-receiver-targets-and-ppr.git
 cd nfl-wide-receiver-targets-and-ppr
 python -m venv .venv
 ```
 
-Activate the environment with `source .venv/bin/activate` on macOS or Linux, or `.venv\Scripts\Activate.ps1` in Windows PowerShell. Review the [source and access notes](data/README.md) before a fresh download. Then run these commands in the project folder.
+Activate the environment with `source .venv/bin/activate` on macOS or Linux, or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell. Then run the following commands from the project folder.
 
-```bash
+```sh
 python -m pip install -r requirements.txt
 python -m jupyterlab analysis.ipynb
 ```
 
-Select the Python kernel from this environment and choose **Run → Run All Cells**. The notebook calls [collect.py](scripts/collect.py) and [clean.py](scripts/clean.py), checks both samples, calculates the statistics and saves both PNGs in `figures/`. To regenerate only the tables, run `python scripts/collect.py` followed by `python scripts/clean.py`.
+Select the environment’s Python kernel and choose **Run → Run All Cells**. The notebook calls the collection and cleaning scripts, checks the samples, computes the statistics, and rebuilds both PNG figures. The summary graphic above uses the notebook’s overall and within-receiver correlations.
 
-The collector caches a dated CSV in `data/raw/` and verifies its checksum on later runs. A fresh download updates the collection log. If the source changes, compare its checksum with the committed log before interpreting different results. If a robots policy appears or access is limited, the collector stops for review.
+To rebuild just the data tables, run `python scripts/collect.py` followed by `python scripts/clean.py`. The full tables are written to `data/processed/`. The repository includes two 50-row samples. Full downloads and processed tables stay local.
 
-Cleaning writes `data/processed/wr_weekly_2024.csv` and `data/processed/wr_consecutive_weeks_2024.csv` and refreshes the samples and cleaning summary. Git ignores both full-data folders. The recorded run produced 2,132 weekly rows and 1,560 pairs. The analysis uses the full paired table.
+Review the [source access notes](data/README.md) before collecting. The collector stops if a host publishes a robots policy or limits access. A fresh run updates the collection log. Compare the source checksum with the committed log if results differ.
+
+Data from nflverse contributors under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The samples were filtered, matched, and transformed as described in the data dictionary. Public player IDs remain linkable.
