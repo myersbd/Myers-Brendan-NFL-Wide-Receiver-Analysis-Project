@@ -50,7 +50,7 @@ The median rose from 3.7 to 13.2 points across groups, but the middle halves of 
 The [executed notebook](analysis.ipynb) includes the results and plots. To rerun it, use Python 3.12, Git, and an internet connection for the first download. No API key is required.
 
 ```sh
-git clone https://github.com/brmy2261/nfl-wide-receiver-targets-and-ppr.git
+git clone https://github.com/myersbd/nfl-wide-receiver-targets-and-ppr.git
 cd nfl-wide-receiver-targets-and-ppr
 python -m venv .venv
 ```

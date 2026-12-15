@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'https://github.com/nflverse/nflverse-data/releases/download/player_stats/player_stats_2024.csv'
 RELEASE = 'https://api.github.com/repos/nflverse/nflverse-data/releases/tags/player_stats'
 ASSET = 'player_stats_2024.csv'
-USER_AGENT = 'BrendanMyers-ClassResearch/1.0 (+https://github.com/brmy2261/nfl-wide-receiver-targets-and-ppr)'
+USER_AGENT = 'BrendanMyers-ClassResearch/1.0 (+https://github.com/myersbd/nfl-wide-receiver-targets-and-ppr)'
 METADATA = ROOT / 'data/collection_metadata.json'
 
 
